@@ -4,15 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-pipntick.trade — a trading journal / performance analytics web app. Users log trades, view them on a calendar, analyze performance over time ranges, get AI analysis on individual trades, and check market news/economic calendar. See [docs/app-flow.md](docs/app-flow.md) for the full route map and page flow, and `docs/architecture/*.puml` (PlantUML, render with `plantuml.jar`) for C4 diagrams. [docs/production-readiness.md](docs/production-readiness.md) tracks the step-by-step checklist for taking Phase 1 to production on Railway — check it for current progress before assuming deploy/testing/infra work hasn't started.
+pipntick.trade — a trading journal / performance analytics web app. Users log trades, view them on a calendar, analyze performance over time ranges, plan trades on a weekly board, and review individual trades on a price chart. See [docs/app-flow.md](docs/app-flow.md) for the full route map and page flow, and `docs/architecture/*.puml` (PlantUML, render with `plantuml.jar`) for C4 diagrams. [docs/production-readiness.md](docs/production-readiness.md) tracks the step-by-step checklist for taking Phase 1 to production on Railway — check it for current progress before assuming deploy/testing/infra work hasn't started.
 
 ## Phase 1 scope
 
 Phase 1 ships Dashboard, Trade Plan, Journal, Performance, and Trade Review as the working product surface. Market News is intentionally gated behind a "Coming Soon" placeholder rather than removed:
 
+- The **sidebar no longer links to Market News** (user decision). The route still exists and shows the gate; when News ships, add its nav item back in `dashboard/layout.tsx`.
 - `apps/web/src/app/dashboard/_components/ComingSoon.tsx` is the shared placeholder component.
 - `apps/web/src/app/dashboard/news/page.tsx` renders it; the full original Market News/economic-calendar implementation (~900 lines) was preserved as-is at `apps/web/src/app/dashboard/news/NewsPageContent.tsx` — it's not wired into the route, but not deleted either. To re-enable, swap `page.tsx`'s body back to rendering that component.
-- The former "AI Analysis — Coming Soon" sidebar item became **Trade Review** (user decision); `dashboard/ai/page.tsx` now just redirects to `/dashboard/review`. AI feedback on a trade is meant to be added to that page later.
+- The former "AI Analysis — Coming Soon" sidebar item became **Trade Review** (user decision); `dashboard/ai/page.tsx` now just redirects to `/dashboard/review` (kept so old links work).
+- **No AI, and no unbuilt features advertised (user decision):** every AI mention was removed from the home page, Terms and Privacy, along with claims for MT4/MT5 sync, broker sync, screenshot OCR, CSV import and Market News. The public pages advertise only what works: trade logging, calendar, performance, Trade Plan, Trade Review and chart screenshots. Don't reintroduce AI or unbuilt-feature copy unless the feature ships. If AI analysis is added later, Terms and Privacy need their AI-provider sections back.
 
 Don't delete either the `ComingSoon` gate or the preserved News implementation without being asked — the gate is a deliberate product decision, not a stub to clean up.
 
@@ -34,6 +36,8 @@ The chart opens on the trade plus about 30 candles either side (`tradeFocusRange
 **Trade Plan** (`apps/web/src/app/dashboard/trade-plan/`, spec in `docs/trade-plan-spec.md`, mockup in `docs/trade-plan-design.html`) is a weekly Sun–Sat board of plan tiles. Each tile ticks the account's rules, gets a grade, then is Skipped or Logged to Journal. **Log to Journal** opens `LogTradeModal`, which is the shared `TradeForm` prefilled with symbol/direction. Its `onCreated` callback PATCHes the plan to `logged` with `journalTradeId`. `toJournalSymbol` in `lib/trade-plan-utils.ts` maps a typed `EURUSD` to the Journal's `EUR/USD` format, which `getContractSize` needs for lot sizing. Tile expanded/collapsed state is client-only and deliberately not persisted. The "My Rules" editor (`app/dashboard/_components/RulesDrawer.tsx`) is shared by the Trade Plan toolbar and Settings → Trading rules. `useUpdatePlan` applies changes optimistically and refetches only after the last in-flight plan update settles. Skipped/logged plans are read-only (controls sit in a disabled `fieldset.plan-lock`; the API rejects any PATCH to them except reopening with `status: "planned"`). Undo on a logged plan asks **Keep trade / Delete trade**. Keep reopens it for editing but **keeps `journalTradeId`**. While a planned plan still has a linked trade, its main button is **Mark as logged**, which just PATCHes `status: "logged"` with no Add Trade form and no duplicate, and Skip is hidden. Delete deletes the Journal trade first (the FK's `ON DELETE SET NULL` clears the link) and leaves the plan untouched if that delete fails. Planned tiles can be dragged to another day of the visible week (HTML5 drag-and-drop, desktop only, `PATCH planDate`).
 
 Dashboard, Journal, and Performance are now wired to the live API (see below) via React Query — no more local mock arrays. `apps/web/src/lib/trade-utils.ts` holds all the derived-data logic (period bucketing, duration formatting, calendar/chart aggregation) shared across the three pages, so page components stay focused on rendering.
+
+The Dashboard's monthly calendar has an 8th **Week** column after Saturday. It shows each row's net P&L and trade count from `calendarWeeks` + `weekTotal` in `trade-utils.ts`. Only the week's days inside the viewed month count, since the calendar data is per month, and days before the account's start are excluded. A week with no trades shows "—".
 
 ## Stack & monorepo layout
 

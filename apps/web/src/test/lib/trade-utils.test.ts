@@ -24,7 +24,30 @@ import {
   toDatetimeLocal,
   toJournalRow,
   weekdayPnl,
+  calendarWeeks,
+  weekTotal,
 } from "../../lib/trade-utils";
+
+describe("calendar weeks", () => {
+  it("lays the month out in Sunday-to-Saturday rows of 7, padded with null", () => {
+    // December 2026: the 1st is a Tuesday (weekday 2), 31 days.
+    const weeks = calendarWeeks(2, 31);
+    expect(weeks).toHaveLength(5);
+    expect(weeks[0]).toEqual([null, null, 1, 2, 3, 4, 5]);
+    expect(weeks[4]).toEqual([27, 28, 29, 30, 31, null, null]);
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+  });
+
+  it("totals a week's trades and P&L, or null when it has none", () => {
+    const calendar = { 1: { trades: 2, pnl: 100 }, 3: { trades: 1, pnl: -30 }, 9: { trades: 1, pnl: 5 } };
+    const [first, second] = calendarWeeks(2, 31);
+    expect(weekTotal(first, calendar)).toEqual({ trades: 3, pnl: 70 });
+    expect(weekTotal(second, calendar)).toEqual({ trades: 1, pnl: 5 });
+    expect(weekTotal([null, null, null, null, null, null, null], calendar)).toBeNull();
+    // Days the calendar hides (e.g. before the account started) are left out.
+    expect(weekTotal(first, calendar, (d) => d !== 1)).toEqual({ trades: 1, pnl: -30 });
+  });
+});
 
 describe("weekdayPnl / best & worst day", () => {
   // 2026-10-05 is a Monday, 10-06 Tuesday, 10-07 Wednesday (broker wall-clock dates).

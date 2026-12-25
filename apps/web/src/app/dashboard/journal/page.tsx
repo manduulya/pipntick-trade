@@ -234,9 +234,9 @@ export default function JournalPage() {
 
         {/* Summary */}
         <div className="ml-auto flex items-center gap-3 sm:gap-4 flex-wrap">
-          <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{rows.length} {rows.length === 1 ? "trade" : "trades"}</span>
-          <span className="text-xs" style={{ color: "var(--color-text-muted)" }}>{rows.length ? Math.round((wins / rows.length) * 100) : 0}% win rate</span>
-          <span className="text-xs font-semibold" style={{ color: totalPnl >= 0 ? "var(--color-green-neon)" : "var(--color-danger)" }}>
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{rows.length} {rows.length === 1 ? "trade" : "trades"}</span>
+          <span className="text-sm" style={{ color: "var(--color-text-secondary)" }}>{rows.length ? Math.round((wins / rows.length) * 100) : 0}% win rate</span>
+          <span className="text-sm font-semibold" style={{ color: totalPnl >= 0 ? "var(--color-green-neon)" : "var(--color-danger)" }}>
             {totalPnl > 0 ? "+" : totalPnl < 0 ? "-" : ""}${Math.abs(totalPnl).toFixed(2)} total P&L
           </span>
         </div>
