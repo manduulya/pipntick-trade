@@ -85,6 +85,10 @@ export function TradeForm({
 
   const [direction, setDirection] = useState<"long" | "short">(trade?.direction ?? prefill?.direction ?? "long");
   const [hoverDirection, setHoverDirection] = useState<"long" | "short" | null>(null);
+  // "Did you follow your plan?" — required before saving. Starts unanswered for new trades and
+  // for old trades saved before the question existed (followedPlan null).
+  const [followedPlan, setFollowedPlan] = useState<boolean | null>(trade?.followedPlan ?? null);
+  const [hoverPlan, setHoverPlan] = useState<boolean | null>(null);
   const [symbol, setSymbol] = useState(trade?.symbol ?? prefill?.symbol ?? "");
   const [entryPrice, setEntryPrice] = useState(
     trade ? trimTrailingZeros(trade.entryPrice) : prefill?.entryPrice != null ? String(prefill.entryPrice) : ""
@@ -132,6 +136,7 @@ export function TradeForm({
     commission: trade?.commission ?? "",
     notes: trade?.notes ?? "",
     isMistake: trade?.isMistake ?? false,
+    followedPlan: trade?.followedPlan ?? null,
     stopLoss: trade?.stopLoss != null ? trimTrailingZeros(trade.stopLoss) : "",
     takeProfits: (trade?.takeProfits ?? []).map(trimTrailingZeros).join(","),
     preTradeUrl: trade?.preTradeUrl ?? "",
@@ -223,7 +228,7 @@ export function TradeForm({
   function resetFields() {
     setSymbol(""); setEntryPrice(""); setExitPrice("");
     setEntryDateTime(""); setExitDateTime(""); setLotSize("");
-    setSwap(""); setCommission(""); setNotes(""); setIsMistake(false); setStopLoss(""); setTakeProfits([""]);
+    setSwap(""); setCommission(""); setNotes(""); setIsMistake(false); setStopLoss(""); setTakeProfits([""]); setFollowedPlan(null);
     setPreTradeUrl(""); setPostTradeUrl(""); setShowExtras(false);
     setPnlOverride(false); setManualPnl(""); setMissingFields([]); setDateError(null); setUnlistedSymbol(false);
   }
@@ -244,6 +249,7 @@ export function TradeForm({
     if (!lotSize) missing.push("Lot Size");
     if (!entryDateTime) missing.push("Entry Date & Time");
     if (isMistake && !notes.trim()) missing.push("Mistake description");
+    if (followedPlan === null) missing.push("Plan followed");
     if (missing.length > 0) {
       setMissingFields(missing);
       return;
@@ -300,6 +306,8 @@ export function TradeForm({
       if (commission !== initial.commission) input.commission = commission !== "" ? Number(commission) : null;
       if (notes !== initial.notes) input.notes = notes !== "" ? notes : null;
       if (isMistake !== initial.isMistake) input.isMistake = isMistake;
+      // An old trade with no answer yet always sends it (the form requires one on every edit).
+      if (followedPlan !== null && followedPlan !== initial.followedPlan) input.followedPlan = followedPlan;
       if (stopLoss !== initial.stopLoss) input.stopLoss = stopLoss !== "" ? Number(stopLoss) : null;
       if (filledTargets.map(String).join(",") !== initial.takeProfits) input.takeProfits = filledTargets;
       if (preTradeUrl !== initial.preTradeUrl) input.preTradeUrl = preTradeUrl || null;
@@ -315,6 +323,7 @@ export function TradeForm({
       if (commission) input.commission = Number(commission);
       if (notes) input.notes = notes;
       if (isMistake) input.isMistake = true;
+      input.followedPlan = followedPlan!;
       if (stopLoss !== "") input.stopLoss = Number(stopLoss);
       if (filledTargets.length) input.takeProfits = filledTargets;
       if (preTradeUrl) input.preTradeUrl = preTradeUrl;
@@ -576,6 +585,46 @@ export function TradeForm({
               : {}),
           }}
         />
+      </div>
+      {/* "Did you follow your plan?" — required; same toggle look and hover as Long / Short. */}
+      <div
+        className="flex items-center justify-between gap-3 rounded-lg px-3 py-2"
+        style={{
+          backgroundColor: "var(--color-bg-base)",
+          border: `1px solid ${missingFields.includes("Plan followed") ? "var(--color-danger)" : "var(--color-border)"}`,
+        }}
+      >
+        <span className="text-[11px] font-semibold" style={{ color: "var(--color-text-secondary)" }}>
+          Did you follow your plan?
+        </span>
+        <div className="flex gap-1" role="radiogroup" aria-label="Did you follow your plan?">
+          {([true, false] as const).map((v) => {
+            const active = followedPlan === v;
+            const hovered = hoverPlan === v;
+            const fg = v ? "var(--color-action-edit)" : "var(--color-action-delete)";
+            const rgb = v ? "123,193,59" : "224,82,82";
+            return (
+              <button
+                key={String(v)}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => { setFollowedPlan(v); clearMissing("Plan followed"); }}
+                onMouseEnter={() => setHoverPlan(v)}
+                onMouseLeave={() => setHoverPlan(null)}
+                className="px-4 py-1 text-[11px] font-semibold rounded-md transition-all"
+                style={{
+                  cursor: "pointer",
+                  backgroundColor: active ? `rgba(${rgb},${hovered ? 0.28 : 0.2})` : hovered ? `rgba(${rgb},0.08)` : "transparent",
+                  color: active || hovered ? fg : "var(--color-text-muted)",
+                  border: `1px solid ${active ? `rgba(${rgb},0.45)` : hovered ? `rgba(${rgb},0.25)` : "var(--color-border)"}`,
+                }}
+              >
+                {v ? "Yes" : "No"}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {missingFields.length > 0 && (
         <p className="text-[11px]" style={{ color: "var(--color-danger)" }}>

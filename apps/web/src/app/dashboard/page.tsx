@@ -365,8 +365,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Calendar — Add Trade (header, above) now opens as a modal at every breakpoint, rather
-          than eating half this row as a permanently inline panel. */}
-      <div className="w-full lg:max-w-[800px] shrink-0">
+          than eating half this row as a permanently inline panel. 960px fits 8 columns (7 days +
+          the Week total) with day cells slightly larger than the old 7-column, 800px board. */}
+      <div className="w-full lg:max-w-[960px] shrink-0">
         <MonthlyCalendar
           calendar={calendar}
           offset={calendarOffset}

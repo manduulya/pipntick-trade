@@ -264,7 +264,7 @@ export default function PerformancePage() {
         </div>
 
         {[
-          { label: "P&L",          value: ps.pnl,          sub: `${period} total`,       color: ps.pnlPos ? "var(--color-green-primary)" : "var(--color-danger)" },
+          { label: "P&L",          value: ps.pnl,          sub: `${period} total · ${ps.trades} ${ps.trades === "1" ? "trade" : "trades"}`, color: ps.pnlPos ? "var(--color-green-primary)" : "var(--color-danger)" },
           { label: "Win Rate",     value: ps.winRate,       sub: ps.winRateSub,            color: "var(--color-green-primary)" },
           { label: "Profit Factor",value: ps.profitFactor,  sub: "gross profit / loss",   color: "var(--color-text-primary)" },
           { label: "Avg Reward:Risk", value: ps.rr,         sub: ps.rrSub,                 color: "var(--color-text-primary)" },
@@ -272,7 +272,8 @@ export default function PerformancePage() {
           { label: "Avg Win",      value: ps.avgWin,        sub: "per winning trade",      color: "var(--color-green-primary)" },
           { label: "Avg Loss",     value: ps.avgLoss,       sub: "per losing trade",       color: "var(--color-danger)" },
           { label: "Cost of Mistakes", value: ps.mistakeCost, sub: ps.mistakeSub,          color: ps.mistakeCostZero ? "var(--color-text-secondary)" : "var(--color-danger)" },
-          { label: "Total Trades",       value: ps.trades,          sub: ps.tradesSub,          color: "var(--color-text-primary)" },
+          // Plan Followed replaced Total Trades (user decision); the trade count lives in P&L's sub-line.
+          { label: "Plan Followed",      value: ps.planFollowed,    sub: ps.planFollowedSub,    color: ps.planFollowedPct === null ? "var(--color-text-secondary)" : ps.planFollowedPct >= 50 ? "var(--color-green-primary)" : "var(--color-danger)" },
           { label: "Avg Trade Duration", value: ps.avgDuration,     sub: ps.avgDurationSub,     color: "var(--color-text-primary)" },
           { label: "Worst Day",          value: ps.worstDay,        sub: ps.worstDaySub,        color: ps.worstDay === "—" ? "var(--color-text-secondary)" : ps.worstDayPos ? "var(--color-green-primary)" : "var(--color-danger)" },
         ].map((s) => (
