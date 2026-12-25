@@ -30,6 +30,8 @@ type CreateTradeBody = {
   commission?: number | null;
   /** Trader's own "this was a mistake" flag. On PATCH: absent = keep. */
   isMistake?: boolean;
+  /** "Did you follow your plan?" Required on POST; on PATCH: absent = keep. */
+  followedPlan?: boolean;
   /** Optional planned levels. On PATCH: absent = keep; stopLoss null / takeProfits [] = clear. */
   stopLoss?: number | null;
   takeProfits?: number[];
@@ -91,6 +93,8 @@ export function normalizeLevels(
 
 type UpdateTradeBody = Partial<CreateTradeBody>;
 
+const PLAN_ANSWER_ERROR = "Answer whether you followed your plan (followedPlan must be true or false)";
+
 // A clearable numeric body field -> a plain number when set, or undefined when the caller sent
 // nothing / an explicit null. Collapses "absent" and "cleared" for the POST path and for pnl math.
 function optNum(v: number | null | undefined): number | undefined {
@@ -149,6 +153,9 @@ export async function tradeRoutes(app: FastifyInstance) {
     if (body.isMistake !== undefined && typeof body.isMistake !== "boolean") {
       return reply.code(400).send({ error: "isMistake must be a boolean" });
     }
+    if (typeof body.followedPlan !== "boolean") {
+      return reply.code(400).send({ error: PLAN_ANSWER_ERROR });
+    }
     const levels = normalizeLevels(body, body.entryPrice);
     if ("error" in levels) return reply.code(400).send({ error: levels.error });
     const links = normalizeScreenshotLinks(body);
@@ -198,6 +205,7 @@ export async function tradeRoutes(app: FastifyInstance) {
         session: body.session,
         notes: body.notes ?? null,
         isMistake: body.isMistake ?? false,
+        followedPlan: body.followedPlan,
         stopLoss: levels.stopLoss != null ? String(levels.stopLoss) : null,
         takeProfits: levels.takeProfits ?? [],
         preTradeUrl: links.preTradeUrl ?? null,
@@ -252,6 +260,11 @@ export async function tradeRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "isMistake must be a boolean" });
     }
     const isMistake = body.isMistake === undefined ? current.isMistake : body.isMistake;
+    // Not forced on PATCH (partial edits stay possible); the form requires it for every edit.
+    if (body.followedPlan !== undefined && typeof body.followedPlan !== "boolean") {
+      return reply.code(400).send({ error: PLAN_ANSWER_ERROR });
+    }
+    const followedPlan = body.followedPlan === undefined ? current.followedPlan ?? null : body.followedPlan;
     const levels = normalizeLevels(body, entryPrice);
     if ("error" in levels) return reply.code(400).send({ error: levels.error });
     // Same absent/null rule as the other optionals: not sent = keep what's stored.
@@ -313,6 +326,7 @@ export async function tradeRoutes(app: FastifyInstance) {
         session: body.session ?? current.session,
         notes,
         isMistake,
+        followedPlan,
         stopLoss,
         takeProfits,
         preTradeUrl,

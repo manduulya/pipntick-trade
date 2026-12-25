@@ -197,6 +197,8 @@ export type JournalRow = {
   /** Optional TradingView snapshot links (see TradeScreenshots). */
   preTradeUrl: string | null;
   postTradeUrl: string | null;
+  /** "Did you follow your plan?" — null for trades saved before the question existed. */
+  followedPlan: boolean | null;
 };
 
 /** Planned stop/targets as one short line, e.g. "SL 4200 · TP 4230 / 4245" (either part optional). */
@@ -232,6 +234,7 @@ export function toJournalRow(t: Trade): JournalRow {
     takeProfits: (t.takeProfits ?? []).map(Number),
     preTradeUrl: t.preTradeUrl ?? null,
     postTradeUrl: t.postTradeUrl ?? null,
+    followedPlan: t.followedPlan ?? null,
   };
 }
 
@@ -266,7 +269,25 @@ export type PeriodStats = {
   worstDay: string;
   worstDaySub: string;
   worstDayPos: boolean;
+  /** Share of *answered* trades where the plan was followed, e.g. "75%"; "—" if none answered. */
+  planFollowed: string;
+  /** e.g. "9 of 12 trades", plus "· 3 unanswered" when some trades have no answer. */
+  planFollowedSub: string;
+  /** Percent (0–100) behind planFollowed, or null when no trade is answered (drives the color). */
+  planFollowedPct: number | null;
 };
+
+/** Plan adherence over closed trades: followed / answered, ignoring unanswered (null) trades. */
+export function planAdherence(closed: Trade[]): { followed: number; answered: number; unanswered: number } {
+  let followed = 0;
+  let answered = 0;
+  for (const t of closed) {
+    if (t.followedPlan == null) continue;
+    answered += 1;
+    if (t.followedPlan) followed += 1;
+  }
+  return { followed, answered, unanswered: closed.length - answered };
+}
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -345,6 +366,8 @@ export function computePeriodStats(closed: Trade[], period: Period, offset: numb
   const best = days[0];
   // A "worst" day needs a second weekday to compare against; otherwise it would repeat the best.
   const worst = days.length > 1 ? days[days.length - 1] : undefined;
+  const plan = planAdherence(closed);
+  const planPct = plan.answered ? Math.round((plan.followed / plan.answered) * 100) : null;
 
   return {
     pnl: fmtCurrency(totalPnl),
@@ -369,6 +392,11 @@ export function computePeriodStats(closed: Trade[], period: Period, offset: numb
     worstDay: worst ? worst.name : "—",
     worstDaySub: worst ? weekdaySub(worst) : best ? "needs trades on 2+ weekdays" : "no trades",
     worstDayPos: worst ? worst.pnl >= 0 : true,
+    planFollowed: planPct === null ? "—" : `${planPct}%`,
+    planFollowedSub:
+      (plan.answered ? `${plan.followed} of ${plan.answered} ${plan.answered === 1 ? "trade" : "trades"}` : "no answers yet") +
+      (plan.unanswered ? ` · ${plan.unanswered} unanswered` : ""),
+    planFollowedPct: planPct,
   };
 }
 

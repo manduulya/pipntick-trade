@@ -44,6 +44,8 @@ export interface Trade {
   pnlManual: boolean;
   /** Flagged as a mistake by the trader; `notes` then describes the mistake. */
   isMistake: boolean;
+  /** "Did you follow your plan?" — null for trades saved before the question existed. */
+  followedPlan: boolean | null;
   /** Optional planned stop-loss price. */
   stopLoss: string | null;
   /** Optional take-profit targets (0–5), nearest to entry first. Empty when none. */
@@ -314,6 +316,8 @@ export interface CreateTradeInput {
   commission?: number | null;
   /** Mark the trade as a mistake (PATCH: omit to keep). */
   isMistake?: boolean;
+  /** "Did you follow your plan?" Required on POST; PATCH: omit to keep. */
+  followedPlan?: boolean;
   /** Optional stop-loss price. PATCH: omit = keep, null = clear. */
   stopLoss?: number | null;
   /** Optional take-profit targets (up to 5). PATCH: omit = keep, [] = clear. */

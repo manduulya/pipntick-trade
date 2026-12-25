@@ -22,6 +22,9 @@ export const trades = pgTable("trades", {
   // Performance page's "Cost of Mistakes" (losing mistake trades only — see mistakeCost in
   // apps/web/src/lib/trade-utils.ts).
   isMistake: boolean("is_mistake").notNull().default(false),
+  // "Did you follow your plan?" — required in the trade form. Null = not answered (trades saved
+  // before the question existed); those are left out of the Performance "Plan Followed" stat.
+  followedPlan: boolean("followed_plan"),
   // Signed broker adjustments (negative = a cost, matching how brokers display them), folded
   // into pnl at write time — see computePnl in apps/api/src/routes/trades.ts.
   swap: numeric("swap", { precision: 18, scale: 2 }),

@@ -26,7 +26,34 @@ import {
   weekdayPnl,
   calendarWeeks,
   weekTotal,
+  planAdherence,
 } from "../../lib/trade-utils";
+
+describe("plan adherence (Plan Followed card)", () => {
+  it("counts only answered trades and reports the unanswered ones", () => {
+    const trades = [
+      makeTrade({ followedPlan: true }),
+      makeTrade({ followedPlan: true }),
+      makeTrade({ followedPlan: true }),
+      makeTrade({ followedPlan: false }),
+      makeTrade({ followedPlan: null }),
+    ];
+    expect(planAdherence(trades)).toEqual({ followed: 3, answered: 4, unanswered: 1 });
+    const ps = computePeriodStats(trades, "monthly");
+    expect([ps.planFollowed, ps.planFollowedSub, ps.planFollowedPct]).toEqual(["75%", "3 of 4 trades · 1 unanswered", 75]);
+  });
+
+  it("shows a dash when no trade in the period is answered", () => {
+    const ps = computePeriodStats([makeTrade({ followedPlan: null })], "monthly");
+    expect([ps.planFollowed, ps.planFollowedSub, ps.planFollowedPct]).toEqual(["—", "no answers yet · 1 unanswered", null]);
+    expect(computePeriodStats([], "monthly").planFollowedSub).toBe("no answers yet");
+  });
+
+  it("carries the answer onto the Journal row", () => {
+    expect(toJournalRow(makeTrade({ followedPlan: false })).followedPlan).toBe(false);
+    expect(toJournalRow(makeTrade()).followedPlan).toBeNull();
+  });
+});
 
 describe("calendar weeks", () => {
   it("lays the month out in Sunday-to-Saturday rows of 7, padded with null", () => {
@@ -115,6 +142,7 @@ function makeTrade(overrides: Partial<Trade> = {}): Trade {
     screenshotUrl: null,
     preTradeUrl: null,
     postTradeUrl: null,
+    followedPlan: null,
     notes: "",
     createdAt: "2026-03-15T10:00:00.000Z",
     updatedAt: "2026-03-15T10:00:00.000Z",

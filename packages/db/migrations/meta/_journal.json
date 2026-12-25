@@ -64,6 +64,13 @@
       "when": 1792805127201,
       "tag": "0008_trade_screenshot_links",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798162862674,
+      "tag": "0009_trade_followed_plan",
+      "breakpoints": true
     }
   ]
 }

@@ -94,6 +94,7 @@ const COLS: { label: string; key: SortKey | null }[] = [
   { label: "Duration",   key: "duration"   },
   { label: "Session",    key: null         },
   { label: "P&L",        key: "pnl"        },
+  { label: "Plan followed", key: null      },
   { label: "Fees",       key: null         },
   { label: "Notes",      key: null         },
 ];
@@ -336,7 +337,7 @@ export default function JournalPage() {
             and this scrolls horizontally instead of cramming 11 columns of trading data
             unreadably — sticky header is unaffected (it's scoped to the vertical-scroll axis). */}
         <div className="overflow-y-auto overflow-x-auto h-full">
-          <table className="w-full min-w-[1040px] text-xs border-collapse">
+          <table className="w-full min-w-[1120px] text-xs border-collapse">
             <thead className="sticky top-0" style={{ backgroundColor: "var(--color-bg-surface)", borderBottom: "1px solid var(--color-border)" }}>
               <tr>
                 {COLS.map(({ label: col, key }) => {
@@ -438,6 +439,23 @@ export default function JournalPage() {
                       <td className="px-4 py-3 whitespace-nowrap" style={{ color: "var(--color-text-secondary)" }}>{t.session}</td>
                       <td className="px-4 py-3 font-semibold whitespace-nowrap" style={{ color: t.pnl === null ? "var(--color-text-muted)" : isWin ? "var(--color-green-neon)" : "var(--color-danger)" }}>
                         {t.pnl === null ? "open" : `${t.pnl > 0 ? "+" : t.pnl < 0 ? "-" : ""}$${Math.abs(t.pnl).toFixed(2)}`}
+                      </td>
+                      {/* Plan followed: Yes / No pills (theme-aware action colors), "—" if never answered. */}
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {t.followedPlan === null ? (
+                          <span style={{ color: "var(--color-text-muted)" }}>—</span>
+                        ) : (
+                          <span
+                            className="px-2 py-0.5 rounded text-[11px] font-semibold"
+                            style={
+                              t.followedPlan
+                                ? { backgroundColor: "var(--color-action-edit-bg)", border: "1px solid var(--color-action-edit-border)", color: "var(--color-action-edit)" }
+                                : { backgroundColor: "var(--color-action-delete-bg)", border: "1px solid var(--color-action-delete-border)", color: "var(--color-action-delete)" }
+                            }
+                          >
+                            {t.followedPlan ? "✓ Yes" : "✗ No"}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap" style={{ color: t.fees === null ? "var(--color-text-muted)" : t.fees < 0 ? "var(--color-danger)" : "var(--color-green-neon)" }}>
                         {t.fees === null ? "—" : `${t.fees >= 0 ? "+" : "-"}$${Math.abs(t.fees).toFixed(2)}`}

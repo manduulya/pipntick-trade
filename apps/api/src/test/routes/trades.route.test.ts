@@ -148,7 +148,7 @@ describe("POST /api/trades", () => {
         entryPrice: 1.1,
         exitPrice: 1.105,
         lotSize: 1,
-        entryTime: "2026-03-15T22:00:00.000Z",
+        entryTime: "2026-03-15T22:00:00.000Z", followedPlan: true,
         exitTime: "2026-03-15T02:00:00.000Z",
       },
     });
@@ -183,7 +183,7 @@ describe("POST /api/trades", () => {
         direction: "long",
         entryPrice: 1.1,
         lotSize: 1,
-        entryTime: "2026-03-15T10:00:00.000Z",
+        entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true,
       },
     });
     expect(res.statusCode).toBe(404);
@@ -200,7 +200,7 @@ describe("POST /api/trades", () => {
         entryPrice: 1.1,
         exitPrice: 1.105,
         lotSize: 1,
-        entryTime: "2026-03-15T10:00:00.000Z",
+        entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true,
       },
     });
     expect(res.statusCode).toBe(201);
@@ -221,7 +221,7 @@ describe("POST /api/trades", () => {
         direction: "long",
         entryPrice: 1.1,
         lotSize: 1,
-        entryTime: "2026-03-15T10:00:00.000Z",
+        entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true,
       },
     });
     expect(res.statusCode).toBe(201);
@@ -242,7 +242,7 @@ describe("POST /api/trades", () => {
         entryPrice: 1.1,
         exitPrice: 1.105,
         lotSize: 1,
-        entryTime: "2026-03-15T10:00:00.000Z",
+        entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true,
         pnl: 999,
       },
     });
@@ -254,7 +254,7 @@ describe("POST /api/trades", () => {
 
   it("stores the mistake flag, defaulting to false", async () => {
     const app = await buildApp();
-    const base = { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, exitPrice: 1.09, lotSize: 1, entryTime: "2026-03-15T10:00:00.000Z" };
+    const base = { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, exitPrice: 1.09, lotSize: 1, entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true };
     await app.inject({ method: "POST", url: "/api/trades", payload: base });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect((getLastInsertValues() as any).isMistake).toBe(false);
@@ -265,7 +265,7 @@ describe("POST /api/trades", () => {
 
   it("stores an optional stop and sorted, de-duplicated targets", async () => {
     const app = await buildApp();
-    const base = { symbol: "MGC", direction: "long", entryPrice: 4210, exitPrice: 4204, lotSize: 2, entryTime: "2026-10-02T09:55:00.000Z" };
+    const base = { symbol: "MGC", direction: "long", entryPrice: 4210, exitPrice: 4204, lotSize: 2, entryTime: "2026-10-02T09:55:00.000Z", followedPlan: true };
     await app.inject({ method: "POST", url: "/api/trades", payload: base });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect(getLastInsertValues() as any).toMatchObject({ stopLoss: null, takeProfits: [] });
@@ -276,7 +276,7 @@ describe("POST /api/trades", () => {
 
   it("rejects a non-positive stop and more than 5 targets", async () => {
     const app = await buildApp();
-    const base = { symbol: "MGC", direction: "long", entryPrice: 4210, lotSize: 2, entryTime: "2026-10-02T09:55:00.000Z" };
+    const base = { symbol: "MGC", direction: "long", entryPrice: 4210, lotSize: 2, entryTime: "2026-10-02T09:55:00.000Z", followedPlan: true };
     expect((await app.inject({ method: "POST", url: "/api/trades", payload: { ...base, stopLoss: -1 } })).statusCode).toBe(400);
     expect((await app.inject({ method: "POST", url: "/api/trades", payload: { ...base, takeProfits: [1, 2, 3, 4, 5, 6] } })).statusCode).toBe(400);
     expect((await app.inject({ method: "POST", url: "/api/trades", payload: { ...base, takeProfits: ["4230"] } })).statusCode).toBe(400);
@@ -287,7 +287,7 @@ describe("POST /api/trades", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/trades",
-      payload: { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, lotSize: 1, entryTime: "2026-03-15T10:00:00.000Z", isMistake: "yes" },
+      payload: { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, lotSize: 1, entryTime: "2026-03-15T10:00:00.000Z", followedPlan: true, isMistake: "yes" },
     });
     expect(res.statusCode).toBe(400);
   });
@@ -536,7 +536,7 @@ describe("account asset class", () => {
   const post = (symbol: string, extra: Record<string, unknown> = {}) => ({
     method: "POST" as const,
     url: "/api/trades",
-    payload: { symbol, direction: "long", entryPrice: 10, exitPrice: 12, lotSize: 3, entryTime: "2026-01-01T10:00:00.000Z", ...extra },
+    payload: { symbol, direction: "long", entryPrice: 10, exitPrice: 12, lotSize: 3, entryTime: "2026-01-01T10:00:00.000Z", followedPlan: true, ...extra },
   });
   const legacyTrade = {
     id: "t1", symbol: "EUR/USD", direction: "long", entryPrice: "1.1", exitPrice: null, lotSize: "1",
@@ -560,6 +560,29 @@ describe("account asset class", () => {
     const app = await buildApp();
     expect((await app.inject(post("ES"))).statusCode).toBe(201);
     expect(Number((getLastInsertValues() as { pnl: string }).pnl)).toBe(6); // (12-10) × 3 shares
+  });
+
+  it("requires the 'followed your plan' answer on create and stores it", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(getDefaultAccount).mockResolvedValue({ ...FAKE_ACCOUNT, status: "active", assetClass: "futures" } as any);
+    setInsertResult([{ id: "t1" }]);
+    const app = await buildApp();
+    const missing = await app.inject(post("MNQ", { followedPlan: undefined }));
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json().error).toMatch(/followed your plan/i);
+    expect((await app.inject(post("MNQ", { followedPlan: "yes" }))).statusCode).toBe(400);
+    expect((await app.inject(post("MNQ", { followedPlan: false }))).statusCode).toBe(201);
+    expect(getLastInsertValues()).toMatchObject({ followedPlan: false });
+  });
+
+  it("keeps the plan answer on PATCH unless sent", async () => {
+    setSelectResult([{ trade: { ...legacyTrade, symbol: "MNQ", followedPlan: null }, accountStatus: "active", assetClass: "futures" }]);
+    const app = await buildApp();
+    await app.inject({ method: "PATCH", url: "/api/trades/t1", payload: { notes: "x" } });
+    expect(getLastUpdateSet()).toMatchObject({ followedPlan: null });
+    await app.inject({ method: "PATCH", url: "/api/trades/t1", payload: { followedPlan: true } });
+    expect(getLastUpdateSet()).toMatchObject({ followedPlan: true });
+    expect((await app.inject({ method: "PATCH", url: "/api/trades/t1", payload: { followedPlan: 1 } })).statusCode).toBe(400);
   });
 
   it("stores a positive commission as a cost and deducts it from P&L", async () => {
@@ -615,7 +638,7 @@ describe("archived accounts", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/trades",
-      payload: { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, lotSize: 1, entryTime: "2026-01-01T10:00:00.000Z" },
+      payload: { symbol: "EUR/USD", direction: "long", entryPrice: 1.1, lotSize: 1, entryTime: "2026-01-01T10:00:00.000Z", followedPlan: true },
     });
     expect(res.statusCode).toBe(409);
   });
