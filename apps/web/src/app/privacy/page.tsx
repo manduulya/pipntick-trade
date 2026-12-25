@@ -11,7 +11,7 @@ const CONTACT = "support@pipntick.trade";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="September 3, 2026">
+    <LegalPage title="Privacy Policy" updated="December 24, 2026">
       <p>
         This Privacy Policy explains how pipntick (&quot;pipntick&quot;, &quot;we&quot;, &quot;us&quot;) collects, uses, and
         protects information when you use the pipntick.trade website and application (the
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           store your raw password.
         </li>
         <li>
-          <strong>Trading data.</strong> The trades, notes, screenshots, account balances, broker
+          <strong>Trading data.</strong> The trades, notes, chart screenshot links, account balances, broker
           names, and settings you enter into your journal. This content is private to your account.
         </li>
       </ul>
@@ -48,7 +48,6 @@ export default function PrivacyPage() {
         <li>To provide, maintain, and improve the Service and its features.</li>
         <li>To authenticate you and keep your account secure.</li>
         <li>To calculate the performance analytics, calendars, and reports you request.</li>
-        <li>To generate AI-assisted trade analysis when you explicitly request it for a trade.</li>
         <li>To display advertising that helps keep the Service free (see Advertising below).</li>
         <li>To respond to support requests and to detect, prevent, and address abuse or technical issues.</li>
       </ul>
@@ -97,8 +96,7 @@ export default function PrivacyPage() {
         <li><strong>Clerk</strong> — user authentication and account management.</li>
         <li><strong>Railway</strong> — application hosting and managed database.</li>
         <li><strong>Google AdSense</strong> — advertising.</li>
-        <li><strong>Anthropic</strong> — processing the specific trade you submit for AI analysis, only when you request it.</li>
-        <li>Market data and economic-calendar providers for the news and quote features.</li>
+        <li>Market data providers for the price charts in Trade Review.</li>
       </ul>
 
       <h2>Data retention</h2>

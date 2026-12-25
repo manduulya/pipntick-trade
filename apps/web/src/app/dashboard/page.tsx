@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { Trade } from "@pipntick/shared";
 import { useTrades } from "../../lib/hooks";
 import { useSelectedAccount } from "../../lib/account-context";
-import { computeDashboardStats, computeMonthCalendar, isClosed, utcWallClock } from "../../lib/trade-utils";
+import { calendarWeeks, computeDashboardStats, computeMonthCalendar, isClosed, utcWallClock, weekTotal } from "../../lib/trade-utils";
 import { ApiError } from "../../lib/api";
 import { useTheme } from "../../lib/theme-context";
 import EmptyAccountsState from "./EmptyAccountsState";
@@ -55,10 +55,11 @@ function MonthlyCalendar({
   const createdDay   = created.getUTCDate();
   const canGoPrev    = year > createdYear || (year === createdYear && month > createdMonth);
 
-  const cells = [
-    ...Array(firstDay).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
+  // One row per week; an 8th column shows that week's total (its days inside this month).
+  const weeks = calendarWeeks(firstDay, daysInMonth);
+  const isBeforeCreationDay = (day: number) =>
+    year < createdYear || (year === createdYear && (month < createdMonth || (month === createdMonth && day < createdDay)));
+  const overlay = theme === "light" ? "0,0,0" : "255,255,255";
 
   return (
     <div className="rounded-xl p-3" style={{ backgroundColor: "var(--color-bg-surface)", border: "1px solid var(--color-border)" }}>
@@ -95,19 +96,19 @@ function MonthlyCalendar({
       </div>
 
       {/* Day headers */}
-      <div className="grid grid-cols-7 mb-1">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-          <div key={d} className="text-center text-[10px] font-medium pb-1" style={{ color: "var(--color-text-muted)" }}>{d}</div>
+      <div className="grid grid-cols-8 gap-1 mb-1">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Week"].map((d) => (
+          <div key={d} className="text-center text-[10px] font-medium pb-1" style={{ color: d === "Week" ? "var(--color-text-secondary)" : "var(--color-text-muted)" }}>{d}</div>
         ))}
       </div>
 
-      {/* Cells */}
-      <div className="grid grid-cols-7 gap-1">
-        {cells.map((day, i) => {
-          if (!day) return <div key={`b-${i}`} />;
+      {/* Cells: 7 days per row, then the week's total */}
+      <div className="grid grid-cols-8 gap-1">
+        {weeks.flatMap((week, w) => [
+          ...week.map((day, i) => {
+          if (!day) return <div key={`b-${w}-${i}`} />;
 
-          const isBeforeCreation =
-            year < createdYear || (year === createdYear && (month < createdMonth || (month === createdMonth && day < createdDay)));
+          const isBeforeCreation = isBeforeCreationDay(day);
           const data    = !isBeforeCreation ? calendar[day] : undefined;
           const isWin   = data && data.pnl > 0;
           const isLoss  = data && data.pnl < 0;
@@ -116,9 +117,8 @@ function MonthlyCalendar({
           // Neutral/disabled cells were a low-opacity WHITE overlay — invisible by design against
           // a dark background, but that means literally invisible against light mode's light
           // background instead of faint. Flip the overlay color (not just opacity) per theme so
-          // it stays a visible tint either way.
-          const overlay = theme === "light" ? "0,0,0" : "255,255,255";
-          const bg       = isWin  ? "rgba(123,193,59,0.18)" : isLoss ? "rgba(239,68,68,0.18)" : `rgba(${overlay},0.05)`;
+          // it stays a visible tint either way (see `overlay` above).
+          const bg      = isWin  ? "rgba(123,193,59,0.18)" : isLoss ? "rgba(239,68,68,0.18)" : `rgba(${overlay},0.05)`;
           const border   = isWin  ? "1px solid rgba(123,193,59,0.55)" : isLoss ? "1px solid rgba(239,68,68,0.55)" : `1px solid rgba(${overlay},0.1)`;
           const pnlColor = isWin  ? "var(--color-green-neon)" : isLoss ? "var(--color-danger)" : "var(--color-text-muted)";
 
@@ -149,8 +149,42 @@ function MonthlyCalendar({
               )}
             </button>
           );
-        })}
+          }),
+          <WeekTotalCell key={`week-${w}`} total={weekTotal(week, calendar, (d) => !isBeforeCreationDay(d))} overlay={overlay} />,
+        ])}
       </div>
+    </div>
+  );
+}
+
+/** The calendar's 8th column: one week's net P&L and trade count, or a dash with no trades. */
+function WeekTotalCell({ total, overlay }: { total: { trades: number; pnl: number } | null; overlay: string }) {
+  const isWin = !!total && total.pnl > 0;
+  const isLoss = !!total && total.pnl < 0;
+  return (
+    <div
+      className="flex flex-col justify-center items-center gap-1 px-1 rounded-md text-center"
+      style={{
+        // A slightly firmer neutral panel than the day cells, so the column reads as a summary.
+        backgroundColor: `rgba(${overlay},0.07)`,
+        border: `1px dashed rgba(${overlay},0.16)`,
+      }}
+    >
+      {total ? (
+        <>
+          <span
+            className="text-[11px] sm:text-sm font-bold leading-none truncate max-w-full"
+            style={{ color: isWin ? "var(--color-green-neon)" : isLoss ? "var(--color-danger)" : "var(--color-text-muted)" }}
+          >
+            {fmtPnl(total.pnl)}
+          </span>
+          <span className="text-[9px] sm:text-[11px] font-semibold leading-none truncate max-w-full" style={{ color: "var(--color-text-secondary)" }}>
+            {total.trades} {total.trades === 1 ? "trade" : "trades"}
+          </span>
+        </>
+      ) : (
+        <span className="text-[11px]" style={{ color: "var(--color-text-disabled)" }}>—</span>
+      )}
     </div>
   );
 }

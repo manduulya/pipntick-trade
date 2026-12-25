@@ -564,3 +564,40 @@ export function computeMonthCalendar(
   }
   return result;
 }
+
+/**
+ * The month's calendar rows, Sunday to Saturday: day numbers, with null for padding before the
+ * 1st and after the last day, so every row has exactly 7 slots.
+ */
+export function calendarWeeks(firstWeekday: number, daysInMonth: number): (number | null)[][] {
+  const slots: (number | null)[] = [
+    ...Array<null>(firstWeekday).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  while (slots.length % 7 !== 0) slots.push(null);
+  const weeks: (number | null)[][] = [];
+  for (let i = 0; i < slots.length; i += 7) weeks.push(slots.slice(i, i + 7));
+  return weeks;
+}
+
+/**
+ * Total P&L and trade count of one calendar row (only its days inside the month, since the
+ * calendar data is per month), or null when no day in it has trades. `include` lets the caller
+ * skip days it hides, e.g. before the account's start date.
+ */
+export function weekTotal(
+  week: (number | null)[],
+  calendar: Record<number, { trades: number; pnl: number }>,
+  include: (day: number) => boolean = () => true,
+): { trades: number; pnl: number } | null {
+  let trades = 0;
+  let pnl = 0;
+  for (const day of week) {
+    if (day === null || !include(day)) continue;
+    const data = calendar[day];
+    if (!data) continue;
+    trades += data.trades;
+    pnl += data.pnl;
+  }
+  return trades > 0 ? { trades, pnl } : null;
+}

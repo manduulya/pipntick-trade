@@ -66,16 +66,9 @@ const navItems = [
       </svg>
     ),
   },
-  {
-    label: "Market News",
-    href: "/dashboard/news",
-    icon: (
-      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V7a2 2 0 012-2h10l6 6v7a2 2 0 01-2 2z" />
-        <path strokeLinecap="round" d="M9 12h6M9 16h4" />
-      </svg>
-    ),
-  },
+  // Market News is hidden from the sidebar (user decision). The /dashboard/news route still
+  // renders the Coming Soon gate, and NewsPageContent.tsx is preserved for a future re-enable:
+  // add a nav item back here when it ships.
 ];
 
 const bottomItems = [

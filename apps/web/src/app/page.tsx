@@ -17,7 +17,7 @@ const steps = [
     n: "1",
     title: "Log your trades",
     description:
-      "Add trades by hand in seconds, drop in a broker screenshot for the details to be read automatically, or import a CSV. Entry, exit, size, session, and fees are all captured.",
+      "Add trades by hand in seconds. Entry, exit, size, session, fees, stop loss and targets are all captured, and P&L is calculated for you.",
   },
   {
     n: "2",
@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: "Do I need to connect my broker?",
-    a: "No. You can log every trade manually or from screenshots. Live MT4/MT5 sync is optional and coming as the platform matures.",
+    a: "No. Every trade is logged manually, so pipntick works with any broker or prop firm.",
   },
   {
     q: "Is my trading data private?",
@@ -48,11 +48,11 @@ const faqs = [
   },
   {
     q: "Does pipntick give trading advice?",
-    a: "No. pipntick is a record-keeping and analytics tool. Its numbers and any AI commentary are informational only and are not financial advice or trade recommendations.",
+    a: "No. pipntick is a record-keeping and analytics tool. Its numbers are informational only and are not financial advice or trade recommendations.",
   },
   {
     q: "What markets does it support?",
-    a: "Forex, metals, indices, stocks, and crypto — contract sizes for common instruments are handled automatically when P&L is calculated.",
+    a: "Forex, metals, indices, futures, stocks, and crypto — contract sizes for common instruments are handled automatically when P&L is calculated.",
   },
 ];
 
@@ -61,13 +61,13 @@ const features = [
     icon: "◎",
     title: "Trade Logging",
     description:
-      "Log trades manually, upload screenshots, or sync live from MT4/MT5.",
+      "Log trades manually in seconds — forex, futures, stocks or crypto, sized correctly for each.",
   },
   {
     icon: "◈",
     title: "Performance Analytics",
     description:
-      "Weekly, monthly, and yearly breakdowns of your P&L, win rate, and risk metrics.",
+      "Weekly, monthly, and yearly breakdowns of your P&L, win rate, risk metrics, and your best and worst days.",
   },
   {
     icon: "▦",
@@ -77,21 +77,21 @@ const features = [
   },
   {
     icon: "⬡",
-    title: "AI Trade Analysis",
+    title: "Trade Review",
     description:
-      "Select any trade and get an AI-generated report with chart annotations and insights.",
+      "Replay any trade on a candlestick chart with your entry, exit, stop loss and targets marked.",
   },
   {
     icon: "⇄",
-    title: "MT4 / MT5 Live Sync",
+    title: "Trade Plan",
     description:
-      "Connect your broker account via EA and have trades populate automatically in real time.",
+      "Plan the week's setups, tick off your trading rules, and grade each trade before you take it.",
   },
   {
     icon: "◉",
-    title: "Market News & Events",
+    title: "Chart Screenshots",
     description:
-      "Economic calendar filtered by country, currency, and impact level — always in context.",
+      "Attach pre- and post-trade TradingView snapshots to every trade and review them side by side.",
   },
 ];
 
@@ -154,7 +154,7 @@ export default async function Home() {
 
           <p className="text-lg max-w-xl mx-auto mb-10" style={{ color: "var(--color-text-secondary)" }}>
             pipntick is a professional trading journal that helps you log, analyse,
-            and improve every trade — powered by AI insights and real-time broker sync.
+            and improve every trade — with a weekly trade plan, chart replays, and clear performance analytics.
           </p>
 
           <div className="flex items-center justify-center gap-4 flex-wrap">

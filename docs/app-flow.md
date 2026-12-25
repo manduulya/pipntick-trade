@@ -67,8 +67,8 @@ flowchart TD
     TimeRange --> MonthlyView[🔒 Monthly View]
     TimeRange --> YearlyView[🔒 Yearly View]
 
-    Performance --> TradeAnalysis[🔒 Select Trade for AI Analysis]
-    TradeAnalysis --> AIReport[🔒 View AI Report + Trade Chart]
+    Performance --> TradeReview[🔒 Trade Review: trade on a candlestick chart]
+    %% AI trade analysis was removed for now (not planned for Phase 1).
 
     %% =========================
     %% Market News & Economic Calendar (Public)
@@ -97,4 +97,4 @@ flowchart TD
 | `/trades/new` | Auth | Add trade (manual, CSV, screenshot, MT4) |
 | `/calendar` | Auth | Trading calendar |
 | `/performance` | Auth | Performance analytics |
-| `/performance/:tradeId/analysis` | Auth | AI report + trade chart |
+| ~~`/performance/:tradeId/analysis`~~ | — | Removed: AI trade analysis isn't planned for now; Trade Review (`/dashboard/review`) covers the chart |

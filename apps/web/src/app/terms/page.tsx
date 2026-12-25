@@ -11,7 +11,7 @@ const CONTACT = "support@pipntick.trade";
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="September 3, 2026">
+    <LegalPage title="Terms of Service" updated="December 24, 2026">
       <p>
         These Terms of Service (&quot;Terms&quot;) govern your access to and use of the pipntick.trade
         website and application (the &quot;Service&quot;), operated by pipntick (&quot;we&quot;, &quot;us&quot;). By
@@ -22,8 +22,8 @@ export default function TermsPage() {
       <h2>The Service</h2>
       <p>
         pipntick is a trading journal and performance-analytics tool. It lets you record your
-        trades, view them on a calendar, analyse your results over time, and optionally request
-        AI-assisted analysis of individual trades. The Service is currently offered in early access
+        trades, view them on a calendar, analyse your results over time, and review individual
+        trades on a price chart. The Service is currently offered in early access
         and is provided free of charge; features may change, be added, or be removed.
       </p>
 
@@ -34,7 +34,7 @@ export default function TermsPage() {
           investment, tax, or legal advice, and nothing is a recommendation to buy, sell, or hold
           any instrument.
         </strong>{" "}
-        Analytics, charts, session labels, and AI-generated commentary are informational,
+        Analytics, charts, and session labels are informational,
         may contain errors, and must not be relied upon for trading decisions. Trading carries a
         high risk of loss. You are solely responsible for your own trading activity and its
         outcomes.
@@ -73,9 +73,9 @@ export default function TermsPage() {
 
       <h2>Third-party services and data</h2>
       <p>
-        The Service integrates third-party providers for authentication, hosting, advertising, AI
-        analysis, and market data. Market prices, news, and economic-calendar data are provided
-        &quot;as is&quot; and may be delayed or inaccurate.
+        The Service integrates third-party providers for authentication, hosting, advertising, and
+        market data. Market price data (used for trade charts) is provided &quot;as is&quot; and may be
+        delayed or inaccurate.
       </p>
 
       <h2>Availability and changes</h2>
